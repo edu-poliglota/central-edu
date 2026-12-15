@@ -168,7 +168,7 @@ public final class Tela extends Activity {
                     web.evaluateJavascript("margens(" + margens + ")", null);
                     mostrar();
                     if (abrirApps) web.evaluateJavascript("irPara('apps')", null);
-                    central.verificar();
+                    central.verificarAoAbrir();
                 }
             });
         }

@@ -77,8 +77,11 @@ def verificar_tudo():
     if achar('Baixar agora', 'Allow from this source', prazo=20)[0] == 'Baixar agora': tocar('Baixar agora')
     achar('Allow from this source'); foto('3-permissao')
     tocar('Allow from this source'); time.sleep(2); sh('input keyevent BACK', falhar=False); time.sleep(2)
-    if P not in sh('dumpsys activity activities | grep -i resumedactivity', falhar=False): sh(f'am start -n {T}')
-    achar('android:id/button1', prazo=60); foto('4-confirmacao'); tocar('android:id/button1')
+    frente = sh('dumpsys activity activities | grep -i resumedactivity', falhar=False)
+    if P not in frente and 'packageinstaller' not in frente: sh(f'am start -n {T}')
+    achar('android:id/button1', prazo=60); foto('4-confirmacao')
+    # Quem sai da janela do Android consegue retomar pela central.
+    sh(f'am start -n {T}'); tocar('Continuar LinguaCast'); achar('android:id/button1', prazo=60); print('OK retomou a confirmação'); tocar('android:id/button1')
     nova = esperar_versao(None); achar('Abrir LinguaCast'); foto('5-instalado'); print('OK instalou', nova)
     assert f'installer={P}' in sh(f'pm list packages -i {L}'), 'instalador não é a central'
 

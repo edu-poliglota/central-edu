@@ -67,6 +67,22 @@ public class RegrasTest {
         assertEquals("- Uma", v.notas);
     }
 
+    @Test public void achaAVersaoPelaPagina() throws Exception {
+        for (Regras.App a : Regras.catalogo(new String(Files.readAllBytes(Paths.get("src/main/assets/catalogo.json")), "UTF-8"))) {
+            if (!a.id.equals("syntaxa")) continue;
+            Regras.Versao v = Regras.versaoPelaPagina(a, "https://github.com/edu-poliglota/syntaxa-releases/releases/tag/v2.5.7");
+            assertEquals("2.5.7", v.versao);
+            assertEquals("https://github.com/edu-poliglota/syntaxa-releases/releases/download/v2.5.7/Syntaxa-2.5.7.apk", v.url);
+            try {
+                Regras.versaoPelaPagina(a, "https://github.com/edu-poliglota/syntaxa-releases/releases");
+                fail();
+            } catch (JSONException esperado) {
+                return;
+            }
+        }
+        fail("sem syntaxa");
+    }
+
     @Test public void recusaRespostasRuins() {
         String[] ruins = {"{}", "{\"tag_name\":\"ultima\",\"assets\":[]}", "{\"tag_name\":\"v1.0.0\",\"assets\":[]}",
                 "{\"tag_name\":\"v1.0.0\",\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"http://x/a.apk\"}]}", "<html>"};

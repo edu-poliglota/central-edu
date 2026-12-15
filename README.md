@@ -25,6 +25,7 @@ Acrescente uma entrada ao `catalogo.json` e envie ao `main`. Não é preciso pub
 | `icone` | PNG de 144 px em `data:image/png;base64,...` |
 | `pacote` | o applicationId |
 | `fonte`, `endereco` | `github` e `dono/repositório`, ou `site` e o endereço da pasta, terminado em `/` |
+| `arquivo` | só para `github`: nome do APK no release, com `{versao}` se ele muda. Usado quando a API do GitHub recusa a consulta |
 | `certificados` | SHA-256 do certificado: `apksigner verify --print-certs app.apk`, sem os dois-pontos |
 | `certificadosAndroid8` | só para app que trocou de chave: a chave antiga |
 

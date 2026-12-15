@@ -180,6 +180,12 @@ final class Central {
 
     // ---------- Verificar ----------
 
+    /** Ao abrir: só consulta de novo se a última verificação completa tem mais de 10 minutos. */
+    void verificarAoAbrir() {
+        long passou = System.currentTimeMillis() - prefs.getLong("completaEm", 0);
+        if (passou < 0 || passou > 10 * 60_000) verificar();
+    }
+
     void verificar() {
         synchronized (this) {
             if (verificando) return;
@@ -224,7 +230,7 @@ final class Central {
         List<Regras.App> lista = copiaDosApps();
         for (Regras.App a : lista) {
             try {
-                Regras.Versao v = Regras.versao(a, Rede.texto(Regras.enderecoDaVersao(a)));
+                Regras.Versao v = publicada(a);
                 prefs.edit().putString("v:" + a.id, v.json().toString()).apply();
             } catch (IOException | JSONException e) {
                 Log.w("Central", a.id, e);
@@ -236,7 +242,20 @@ final class Central {
             else if (falhas.size() == lista.size()) erroGeral = "Não foi possível verificar agora. Confira a internet e tente de novo.";
             else erroGeral = "Não foi possível verificar: " + android.text.TextUtils.join(", ", falhas) + ".";
         }
+        if (falhas.isEmpty()) prefs.edit().putLong("completaEm", System.currentTimeMillis()).apply();
         if (falhas.size() < lista.size()) prefs.edit().putLong("verificadoEm", System.currentTimeMillis()).apply();
+    }
+
+    private Regras.Versao publicada(Regras.App a) throws IOException, JSONException {
+        try {
+            return Regras.versao(a, Rede.texto(Regras.enderecoDaVersao(a)));
+        } catch (IOException e) {
+            if (!a.fonte.equals("github") || a.arquivo.isEmpty()) throw e;
+            Regras.Versao v = Regras.versaoPelaPagina(a, Rede.destino("https://github.com/" + a.endereco + "/releases/latest"));
+            Regras.Versao salva = ultima(a);
+            // Se é a que já se conhecia, a salva tem também as notas e o tamanho.
+            return salva != null && salva.versao.equals(v.versao) ? salva : v;
+        }
     }
 
     // ---------- Baixar e instalar ----------

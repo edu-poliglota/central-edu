@@ -36,6 +36,22 @@ final class Rede {
         }
     }
 
+    /** Para onde o endereço redireciona, sem ir até lá. */
+    static String destino(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(15_000);
+            c.setReadTimeout(30_000);
+            c.setRequestProperty("User-Agent", "CentralEdu");
+            String para = c.getHeaderField("Location");
+            if (para == null) throw new IOException("resposta " + c.getResponseCode());
+            return para;
+        } finally {
+            c.disconnect();
+        }
+    }
+
     /** Baixa para um arquivo temporário e só troca o nome no fim. Devolve o SHA-256 do conteúdo. */
     static String baixar(String url, File destino, long esperado, Progresso p) throws IOException {
         HttpURLConnection c = abrir(url);

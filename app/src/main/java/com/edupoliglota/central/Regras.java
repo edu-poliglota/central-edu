@@ -14,7 +14,7 @@ final class Regras {
 
     /** Um app do catálogo. */
     static final class App {
-        String id, nome, descricao, cor, icone, pacote, fonte, endereco;
+        String id, nome, descricao, cor, icone, pacote, fonte, endereco, arquivo;
         List<String> certificados = Collections.emptyList(), certificadosAndroid8 = Collections.emptyList();
 
         /** Quem pode assinar o app. O Android 8 não conhece troca de chave: nele vale a antiga. */
@@ -63,6 +63,7 @@ final class Regras {
             a.pacote = j.optString("pacote");
             a.fonte = j.optString("fonte");
             a.endereco = j.optString("endereco");
+            a.arquivo = j.optString("arquivo").matches("[\\w.{}-]+\\.apk") ? j.optString("arquivo") : "";
             a.certificados = textos(j.optJSONArray("certificados"));
             a.certificadosAndroid8 = textos(j.optJSONArray("certificadosAndroid8"));
             boolean fonteOk = a.fonte.equals("github") ? a.endereco.matches("[\\w.-]+/[\\w.-]+")
@@ -110,6 +111,21 @@ final class Regras {
             return exigir(v);
         }
         throw new JSONException("release sem APK");
+    }
+
+    /**
+     * Caminho alternativo para quando a API do GitHub recusa (ela limita consultas por endereço de internet, e
+     * as redes móveis dividem o mesmo endereço entre muita gente): a página releases/latest leva à da última
+     * tag, e o nome do APK vem do catálogo. Sem tamanho nem notas.
+     */
+    static Versao versaoPelaPagina(App a, String destino) throws JSONException {
+        int i = destino.indexOf("/releases/tag/");
+        if (a.arquivo.isEmpty() || i < 0) throw new JSONException("sem release");
+        String tag = destino.substring(i + 14);
+        Versao v = new Versao();
+        v.versao = numero(tag);
+        v.url = "https://github.com/" + a.endereco + "/releases/download/" + tag + "/" + a.arquivo.replace("{versao}", v.versao);
+        return v;
     }
 
     /** O version.json do Declina: {tag, builtAt, sizeMb} e, nos novos, {sizeBytes, sha256, notes}. */
