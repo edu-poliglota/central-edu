@@ -73,7 +73,6 @@ def verificar_tudo():
     sh('svc wifi enable; svc data enable'); achar('Instalar LinguaCast', prazo=90); print('OK verificou sozinha quando a internet voltou')
 
     # Sem permissão, a central abre a tela do Android e continua sozinha na volta.
-    sh(f'appops set {P} REQUEST_INSTALL_PACKAGES deny'); abrir(); achar('Instalar LinguaCast')
     tocar('Instalar LinguaCast')
     if achar('Baixar agora', 'Allow from this source', prazo=20)[0] == 'Baixar agora': tocar('Baixar agora')
     achar('Allow from this source'); foto('3-permissao')
@@ -112,4 +111,4 @@ finally:
             i = Image.open(f).convert('RGB'); i.thumbnail((400, 900)); o = io.BytesIO(); i.save(o, 'JPEG', quality=55)
             print(f'PRINT {f.stem} {base64.b64encode(o.getvalue()).decode()}')
     except ImportError: pass
-if any('FATAL EXCEPTION' in l for l in ruins): sys.exit('A central fechou sozinha.')
+if P in adb('logcat', '-d', '-b', 'crash', falhar=False): sys.exit('A central fechou sozinha.')
