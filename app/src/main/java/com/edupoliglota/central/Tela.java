@@ -7,6 +7,9 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -28,6 +31,7 @@ public final class Tela extends Activity {
     private SharedPreferences prefs;
     private boolean pronta, abrirApps;
     private String margens = "0,0";
+    private ConnectivityManager.NetworkCallback conexao;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle salvo) {
@@ -87,6 +91,20 @@ public final class Tela extends Activity {
             }
         });
         mostrar();
+        conexao = new ConnectivityManager.NetworkCallback() {
+            private boolean funcionando;
+
+            @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities c) {
+                boolean agora = c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                if (agora && !funcionando) central.conexaoVoltou();
+                funcionando = agora;
+            }
+
+            @Override public void onLost(Network n) {
+                funcionando = false;
+            }
+        };
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(conexao);
         // Volta da tela de permissão: continua a instalação que esperava por ela.
         String id = pendente();
         if (id != null) {
@@ -97,6 +115,7 @@ public final class Tela extends Activity {
 
     @Override protected void onPause() {
         central.ouvir(null);
+        getSystemService(ConnectivityManager.class).unregisterNetworkCallback(conexao);
         super.onPause();
     }
 

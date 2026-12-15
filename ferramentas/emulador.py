@@ -58,9 +58,14 @@ def abrir():
     sh(f'am force-stop {P}'); sh(f'am start -W -n {T} --ez apps true')
 
 def verificar_tudo():
+    time.sleep(20)  # o emulador recém-ligado ainda troca de tela sozinho
     adb('install', '-r', sys.argv[1]); sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS', falhar=False)
     sh(f'am start -W -n {T}'); achar('Ver meus apps'); foto('1-boas-vindas'); tocar('Ver meus apps')
-    achar('Instalar LinguaCast'); foto('2-apps')
+    achar('Instalar LinguaCast', prazo=90); foto('2-apps')
+    sh(f'pm clear {P}'); sh('svc wifi disable; svc data disable'); time.sleep(4); abrir()
+    achar('Não foi possível verificar agora. Confira a internet e tente de novo.'); foto('2b-sem-internet')
+    sh('svc wifi enable; svc data enable'); achar('Instalar LinguaCast', prazo=90); print('OK verificou sozinha quando a internet voltou')
+    sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS', falhar=False)
 
     # Sem permissão, a central abre a tela do Android e continua sozinha na volta.
     sh(f'appops set {P} REQUEST_INSTALL_PACKAGES deny'); abrir(); achar('Instalar LinguaCast')

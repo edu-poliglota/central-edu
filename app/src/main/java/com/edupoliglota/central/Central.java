@@ -200,6 +200,14 @@ final class Central {
         });
     }
 
+    /** A internet voltou com a tela aberta: refaz a verificação que tinha falhado. */
+    void conexaoVoltou() {
+        synchronized (this) {
+            if (erroGeral.isEmpty()) return;
+        }
+        verificar();
+    }
+
     /** Consulta o catálogo e a versão de cada app. O que falhar continua como estava. */
     void consultar() {
         try {
