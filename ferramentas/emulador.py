@@ -57,7 +57,7 @@ def esperar_versao(diferente_de, prazo=120):
     foto('falhou'); raise SystemExit(f'A versão não mudou (está {versao()}).')
 
 def pedir(botao):
-    if tocar(botao) and achar('Baixar agora', 'Cancelar LinguaCast', 'Cancelar', 'android:id/button1', 'Abrir LinguaCast', 'Conferindo', 'Instalando', prazo=20)[0] == 'Baixar agora':
+    if tocar(botao) and achar('Baixar agora', 'Cancelar LinguaCast', 'Cancelar', 'Install', 'Abrir LinguaCast', 'Conferindo', 'Instalando', prazo=20)[0] == 'Baixar agora':
         tocar('Baixar agora')
 
 def abrir():
@@ -79,9 +79,9 @@ def verificar_tudo():
     tocar('Allow from this source'); time.sleep(2); sh('input keyevent BACK', falhar=False); time.sleep(2)
     frente = sh('dumpsys activity activities | grep -i resumedactivity', falhar=False)
     if P not in frente and 'packageinstaller' not in frente: sh(f'am start -n {T}')
-    achar('android:id/button1', prazo=60); foto('4-confirmacao')
+    achar('Install', prazo=60); foto('4-confirmacao')
     # Quem sai da janela do Android consegue retomar pela central.
-    sh(f'am start -n {T}'); tocar('Continuar LinguaCast'); achar('android:id/button1', prazo=60); print('OK retomou a confirmação'); tocar('android:id/button1')
+    sh(f'am start -n {T}'); tocar('Continuar LinguaCast'); achar('Install', prazo=60); print('OK retomou a confirmação'); tocar('Install')
     nova = esperar_versao(None); achar('Abrir LinguaCast'); foto('5-instalado'); print('OK instalou', nova)
     assert f'installer={P}' in sh(f'pm list packages -i {L}'), 'instalador não é a central'
 
