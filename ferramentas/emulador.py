@@ -31,7 +31,12 @@ def achar(*textos, prazo=40):
         vistos = nos()
         for t in textos:
             for texto, rid, b in vistos:
-                if (texto == t or rid == t) and b[2] > b[0] and b[3] > b[1]: return t, b
+                if texto != t and rid != t: continue
+                if b[2] - b[0] > 8 and b[3] - b[1] > 20: return t, b
+                # Está na página, mas fora da parte visível: rola e procura de novo.
+                w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+                sh(f'input swipe {w//2} {h*6//10} {w//2} {h*35//100} 400')
+                break
         time.sleep(1)
     foto('falhou'); raise SystemExit(f'Não apareceu {textos}. Na tela: {[v[0] for v in nos() if v[0]]}')
 
