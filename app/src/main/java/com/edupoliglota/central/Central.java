@@ -53,6 +53,9 @@ final class Central {
     private static final class Andamento {
         String fase = "", erro = "";
         int pct;
+        /** A sessão do instalador do Android e a janela de confirmação dela, para reabrir se a pessoa sair. */
+        int sessao;
+        Intent janela;
         volatile boolean cancelar;
     }
 
@@ -264,9 +267,19 @@ final class Central {
         final Regras.App a = app(id);
         final Regras.Versao v = a == null ? null : ultima(a);
         if (v == null) return;
+        Intent janela = null;
         synchronized (this) {
             Andamento n = andamento(id);
-            // "confirmando" pode recomeçar: quem saiu da janela do Android toca de novo no botão.
+            if (n.fase.equals("confirmando") && n.janela != null
+                    && ctx.getPackageManager().getPackageInstaller().getSessionInfo(n.sessao) != null) janela = n.janela;
+        }
+        if (janela != null) {
+            // Quem saiu da janela do Android volta para a mesma, sem baixar nem criar outra sessão.
+            ctx.startActivity(new Intent(janela).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        synchronized (this) {
+            Andamento n = andamento(id);
             if (!n.fase.isEmpty() && !n.fase.equals("confirmando")) return;
             n.fase = "baixando";
             n.pct = 0;
@@ -361,6 +374,11 @@ final class Central {
         if (Build.VERSION.SDK_INT >= 31)
             p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = instalador.createSession(p);
+        synchronized (this) {
+            Andamento n = andamento(a.id);
+            n.sessao = id;
+            n.janela = null;
+        }
         boolean entregue = false;
         try (PackageInstaller.Session s = instalador.openSession(id)) {
             try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("app.apk", 0, apk.length())) {
@@ -384,6 +402,12 @@ final class Central {
         boolean sozinho = i.getBooleanExtra("sozinho", false);
         Regras.App a = app(id);
         if (a == null) return;
+        int sessao = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0);
+        synchronized (this) {
+            // Resposta de uma tentativa que já foi trocada por outra.
+            int atual = andamento(id).sessao;
+            if (atual != 0 && sessao != 0 && sessao != atual) return;
+        }
         int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             if (sozinho) {
@@ -392,7 +416,15 @@ final class Central {
             } else {
                 fase(id, "confirmando", 100, "");
                 @SuppressWarnings("deprecation") Intent janela = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (janela != null) ctx.startActivity(janela.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                if (janela != null) {
+                    synchronized (this) {
+                        Andamento n = andamento(id);
+                        n.sessao = sessao;
+                        n.janela = janela;
+                    }
+                    // CLEAR_TASK fecha uma janela esquecida de outra tentativa, que viria para a frente no lugar desta.
+                    ctx.startActivity(new Intent(janela).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                }
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             limpar(id, null);
