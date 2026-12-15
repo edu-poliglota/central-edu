@@ -25,7 +25,7 @@
 
         <activity
             android:name="com.edupoliglota.central.Tela"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|touchscreen|uiMode|mcc|mnc"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
