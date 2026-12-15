@@ -92,7 +92,8 @@ def verificar_tudo():
     voltar_versao(); abrir(); achar('Atualizar LinguaCast'); foto('6-atualizacao'); pedir('Atualizar LinguaCast')
     print('OK atualizou sem confirmar:', esperar_versao(ANTIGO)); achar('Abrir LinguaCast')
 
-    voltar_versao(); sh('input keyevent HOME'); time.sleep(5); print(sh(f'cmd jobscheduler run -f {P} 2'))
+    voltar_versao(); sh('input keyevent HOME'); time.sleep(45)  # o Android só aceita uma atualização silenciosa por app a cada 30 segundos
+    print(sh(f'cmd jobscheduler run -f {P} 2'))
     print('OK atualizou em segundo plano:', esperar_versao(ANTIGO)); time.sleep(3)
     sh('cmd statusbar expand-notifications'); time.sleep(2); foto('7-aviso')
     assert any('LinguaCast foi atualizado' in n[0] for n in nos()), 'sem notificação'; print('OK avisou')
@@ -105,7 +106,6 @@ finally:
     ruins = [l for l in log.splitlines() if re.search(r'FATAL EXCEPTION|[IWE] Central |chromium.*(Uncaught|Refused)', l)]
     print('LOG:', *[l for l in ruins if '\tat ' not in l][-40:], sep='\n')
     eventos = adb('logcat', '-d', '-b', 'events', falhar=False).splitlines()
-    print('TAREFAS:', adb('shell', f'dumpsys jobscheduler {P} | head -150', falhar=False))
     print('TELAS:', *[l[:260] for l in eventos if re.search(r'wm_(create|finish|destroy|pause|resume|stop|task_to_front|new_intent)|am_(kill|proc_died|crash|anr)', l) and re.search(P + r'|launcher|permission|packageinstaller', l)][-45:], sep='\n')
     # Os prints também saem no log do GitHub, pequenos, para quem só consegue ler o log.
     try:

@@ -409,6 +409,7 @@ final class Central {
             if (atual != 0 && sessao != 0 && sessao != atual) return;
         }
         int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        Log.i("Central", id + " " + versao + (sozinho ? " em segundo plano" : "") + ": resposta " + status);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             if (sozinho) {
                 fase(id, "", 0, "");
