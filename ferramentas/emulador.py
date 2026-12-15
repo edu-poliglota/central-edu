@@ -31,7 +31,7 @@ def achar(*textos, prazo=40):
         vistos = nos()
         for t in textos:
             for texto, rid, b in vistos:
-                if texto != t and rid != t: continue
+                if texto.lower() != t.lower() and rid != t: continue
                 w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
                 coberto = t.endswith(' LinguaCast') and b[3] > h * .84  # a barra inferior fica por cima
                 if b[2] - b[0] > 8 and b[3] - b[1] > 20 and not coberto: return t, b
