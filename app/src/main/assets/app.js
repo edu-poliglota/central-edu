@@ -34,9 +34,10 @@ function quando(ms) {
   const d = Math.floor(min / 1440);
   return `Verificado há ${d} ${d === 1 ? 'dia' : 'dias'}.`;
 }
-/** Notas em markdown simples: uma linha por item, sem os símbolos. */
+/** Notas em markdown simples: uma linha por item, sem os símbolos nem as linhas automáticas do GitHub. */
 function notas(t) {
-  const linhas = String(t || '').split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-*•]|#+|\d+\.)\s+/, '').replace(/[*`]{1,3}/g, '').trim()).filter(Boolean);
+  const linhas = String(t || '').split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-*•]|#+|\d+\.)\s+/, '').replace(/[*`]{1,3}/g, '').trim())
+    .filter((l) => l && !/^(Merge pull request #|Full Changelog:|What's Changed$)/.test(l));
   return linhas.length ? `<ul class="notas">${linhas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`
     : '<p class="texto">Esta versão saiu sem notas.</p>';
 }

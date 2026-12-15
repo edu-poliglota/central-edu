@@ -9,7 +9,7 @@ extra = {
  'declina': dict(instalada='1.7.0', nova='1.7.0', acao='abrir', tamanho=6200066, data='2026-12-14T00:49:12Z',
    notas='- Aprender: os 6 casos em blocos, na ordem de estudo.\r\n- Treinar por caso, com "Ver a regra" no feedback.\r\n- Teclado fonético para estudantes (como QWERTY).\r\n- Leituras: toque em qualquer palavra para ouvir e ver o significado; botão Recomeçar.'),
  'linguacast': dict(instalada='', nova='1.3.0', acao='instalar', tamanho=1497566, data='2026-12-11T16:20:00Z',
-   notas='LinguaCast Android 1.3.0 (#53)\n\nInclui o Podcast Republic em Apps que contam e exibe Configurações ao lado da engrenagem.'),
+   notas='Merge pull request #56 from x/y\n\nInclui o Podcast Republic em Apps que contam e exibe Configurações ao lado da engrenagem.'),
 }
 apps = [dict({k: a[k] for k in ('id','nome','descricao','cor','icone')}, propria=False, fase='', pct=0, erro='', **extra[a['id']]) for a in cat if a['id'] in extra]
 apps.append(dict(id='central', nome='Central Edu', descricao='', cor='#2B44D6', icone='', propria=True, instalada='1.0.0', nova='1.0.0', acao='abrir', fase='', pct=0, erro='', tamanho=95000, data='', notas=''))
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     certo(g.evaluate('feitos.length') == n, 'nos dados móveis pergunta antes'); foto(g, '5-dados-moveis')
     certo(g.evaluate('voltar()') and g.evaluate('folha.hidden'), 'Voltar fecha a pergunta')
     toque(g, 'instalar', 'linguacast'); toque(g, 'confirmar'); certo(ult(g) == ['instalar', 'linguacast'], 'Baixar agora instala')
-    toque(g, 'detalhes', 'linguacast'); foto(g, '6-detalhes'); certo(g.evaluate('voltar() && atual') == 'apps', 'Voltar sai dos detalhes')
+    toque(g, 'detalhes', 'linguacast'); foto(g, '6-detalhes'); certo('Merge' not in g.inner_text('.notas'), 'esconde a linha automática do GitHub'); certo(g.evaluate('voltar() && atual') == 'apps', 'Voltar sai dos detalhes')
     toque(g, 'novidades'); foto(g, '7-novidades'); toque(g, 'ajustes'); foto(g, '8-configuracoes')
     toque(g, 'chave', 'sozinho'); certo(ult(g) == ['configurar', 'sozinho', False], 'chave desliga')
     certo(g.get_attribute('[data-id=sozinho]', 'aria-checked') == 'false', 'chave mostra desligada')

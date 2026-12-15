@@ -32,9 +32,10 @@ def achar(*textos, prazo=40):
         for t in textos:
             for texto, rid, b in vistos:
                 if texto != t and rid != t: continue
-                if b[2] - b[0] > 8 and b[3] - b[1] > 20: return t, b
-                # Está na página, mas fora da parte visível: rola e procura de novo.
                 w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+                coberto = t.endswith(' LinguaCast') and b[3] > h * .84  # a barra inferior fica por cima
+                if b[2] - b[0] > 8 and b[3] - b[1] > 20 and not coberto: return t, b
+                # Está na página, mas fora da parte visível: rola e procura de novo.
                 sh(f'input swipe {w//2} {h*6//10} {w//2} {h*35//100} 400')
                 break
         time.sleep(1)
