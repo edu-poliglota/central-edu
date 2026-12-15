@@ -41,7 +41,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default  # sem Play Services, que reinicia no emulador e derruba o app junto
           arch: x86_64
           disable-animations: true
           script: python3 -u ferramentas/emulador.py app/build/outputs/apk/release/app-release.apk
