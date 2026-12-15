@@ -92,6 +92,8 @@ finally:
     log = adb('logcat', '-d', falhar=False); (saida / 'log.txt').write_text(log)
     ruins = [l for l in log.splitlines() if re.search(r'FATAL EXCEPTION|[WE] Central |chromium.*(Uncaught|Refused)', l)]
     print('LOG:', *ruins[-30:], sep='\n')
+    eventos = adb('logcat', '-d', '-b', 'events', falhar=False).splitlines()
+    print('TELAS:', *[l[:260] for l in eventos if re.search(r'wm_(create|finish|destroy|pause|resume|stop|task_to_front|new_intent)|am_(kill|proc_died|crash|anr)', l) and re.search(P + r'|launcher|permission|packageinstaller', l)][-45:], sep='\n')
     # Os prints também saem no log do GitHub, pequenos, para quem só consegue ler o log.
     try:
         from PIL import Image
