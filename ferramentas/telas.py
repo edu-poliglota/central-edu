@@ -8,6 +8,8 @@ extra = {
  'syntaxa': dict(instalada='2.5.5', nova='2.5.7', acao='atualizar', tamanho=107378201, data='2026-12-12T21:17:03Z', notas=''),
  'declina': dict(instalada='1.7.0', nova='1.7.0', acao='abrir', tamanho=6200066, data='2026-12-14T00:49:12Z',
    notas='- Aprender: os 6 casos em blocos, na ordem de estudo.\r\n- Treinar por caso, com "Ver a regra" no feedback.\r\n- Teclado fonético para estudantes (como QWERTY).\r\n- Leituras: toque em qualquer palavra para ouvir e ver o significado; botão Recomeçar.'),
+ 'slovo': dict(instalada='', nova='1.0.1', acao='instalar', tamanho=101096149, data='2026-12-16T12:00:00Z',
+   notas='- Entrar com Google: as listas do site aparecem no app.'),
  'linguacast': dict(instalada='', nova='1.3.0', acao='instalar', tamanho=1497566, data='2026-12-11T16:20:00Z',
    notas='Merge pull request #56 from x/y\n\nInclui o Podcast Republic em Apps que contam e exibe Configurações ao lado da engrenagem.'),
 }
