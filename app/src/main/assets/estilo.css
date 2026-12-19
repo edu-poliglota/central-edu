@@ -69,6 +69,15 @@ h2 { font-size: 19px; font-weight: 700; }
 [aria-checked=true] .chave { background: var(--azul); }
 [aria-checked=true] .chave::after { transform: translateX(20px); }
 
+/* App com atualização: anel e selo âmbar, que se destacam sobre qualquer cor de cartão */
+.app.pendente { box-shadow: 0 0 0 3px #F5F6FA, 0 0 0 6px #FFB020, 0 10px 24px rgba(20,24,43,.18); margin: 6px 6px 4px; }
+.selo { align-self: flex-start; background: #FFB020; color: #14182B; font-size: 14px; font-weight: 800; border-radius: 999px; padding: 6px 12px 6px 10px; margin: -4px 0 -6px; display: inline-flex; align-items: center; gap: 6px; }
+.selo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #14182B; }
+.app.pendente .botao { background: #FFB020; color: #14182B; }
+.aba { position: relative; }
+.conta { position: absolute; top: -6px; right: -12px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #FFB020; color: #14182B; font: 800 12px/20px Inter, sans-serif; font-style: normal; text-align: center; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
 nav { flex: none; background: #fff; border-top: 1px solid var(--borda); display: flex; padding-bottom: var(--baixo); }
 nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 12px; font-size: 13px; font-weight: 600; color: var(--cinza); }
 nav [aria-current] { color: var(--azul); }

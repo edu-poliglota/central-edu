@@ -45,6 +45,10 @@ function notas(t) {
 const acoes = { instalar: 'Instalar', atualizar: 'Atualizar', abrir: 'Abrir', indisponivel: 'Indisponível' };
 const fases = { baixando: 'Baixando', conferindo: 'Conferindo', instalando: 'Instalando' };
 const visiveis = () => estado.apps.filter((a) => !a.propria);
+/** Precisa de um toque: versão nova ou instalação esperando confirmação. */
+const pendente = (a) => a.acao === 'atualizar' || a.fase === 'confirmando';
+/** Os pendentes primeiro; entre iguais, a ordem do catálogo. */
+const emOrdem = () => visiveis().map((a, i) => [a, i]).sort((x, y) => pendente(y[0]) - pendente(x[0]) || x[1] - y[1]).map((x) => x[0]);
 const app = (id) => estado.apps.find((a) => a.id === id);
 
 function situacao(a) {
@@ -84,7 +88,8 @@ const telas = {
   },
   apps() {
     return `<div class="topo"><h1>Meus apps</h1>${engrenagem}</div>${estadoDaVerificacao()}
-      <div class="lista">${visiveis().map((a) => `<section class="app" style="background:${esc(a.cor)}">
+      <div class="lista">${emOrdem().map((a) => `<section class="app${pendente(a) ? ' pendente' : ''}" style="background:${esc(a.cor)}">
+        ${pendente(a) ? `<span class="selo">${a.fase === 'confirmando' ? 'Falta confirmar' : 'Atualização disponível'}</span>` : ''}
         <button class="quem" data-faz="detalhes" data-id="${a.id}" aria-label="Detalhes de ${esc(a.nome)}">${icone(a, 56)}<span><strong>${esc(a.nome)}</strong><span>${esc(a.descricao)}</span></span></button>
         ${a.erro ? `<p class="erro" role="alert">${esc(a.erro)}</p>` : ''}
         <div class="pe">${fases[a.fase] ? andamento(a) : a.fase === 'confirmando' ? '<span>Esperando sua confirmação</span>' : situacao(a)}${botao(a, '')}</div></section>`).join('')}</div>${credito}`;
@@ -137,8 +142,9 @@ function desenhar(inicio) {
   tela.innerHTML = telas[atual]();
   tela.scrollTop = inicio ? 0 : rolagem;
   barra.hidden = !comBarra;
+  const pendentes = visiveis().filter(pendente).length;
   barra.innerHTML = [['apps', 'Apps'], ['novidades', 'Novidades']].map(([t, n]) =>
-    `<button data-faz="${t}"${atual === t ? ' aria-current="page"' : ''}>${svg(t)}${n}</button>`).join('');
+    `<button data-faz="${t}"${atual === t ? ' aria-current="page"' : ''}><span class="aba">${svg(t)}${t === 'apps' && pendentes ? `<i class="conta">${pendentes}</i>` : ''}</span>${n}${t === 'apps' && pendentes ? `<span class="so-leitor">, ${pendentes} ${pendentes === 1 ? 'atualização' : 'atualizações'}</span>` : ''}</button>`).join('');
   if (foco && !inicio) {
     const b = [...document.querySelectorAll('[data-faz]')].find((e) => e.dataset.faz === foco[0] && (e.dataset.id || '') === foco[1]);
     if (b) b.focus({ preventScroll: true });
